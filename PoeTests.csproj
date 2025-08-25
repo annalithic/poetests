@@ -8,6 +8,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Magick.NET-Q8-AnyCPU" Version="14.6.0" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\PoeUnity\Assets\poeformats\PoeFormats.csproj" />
   </ItemGroup>
 

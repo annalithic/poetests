@@ -1,11 +1,115 @@
 ﻿using PoeFormats;
 using PoeFormats.Rows;
 using Newtonsoft.Json.Linq;
+using ImageMagick;
 
 namespace PoeTests {
     internal class Program {
 
         static void Main(string[] args) {
+            Bestiary.Packs(); return;
+
+            Schema s = new Schema(@"E:\Projects\dat-schema\dat-schema", true);
+            s.GenerateCode(@"E:\Extracted\PathOfExile2\0.2.1b\data", @"E:\Extracted\PathOfExile2\Codegen\0.2.1b.Rows.cs"); return;
+            //s.GenerateCode(@"E:\Extracted\PathOfExile\3.26.0f\data", @"E:\Extracted\PathOfExile2\Codegen\3.26.0f.Rows.cs"); return;
+
+
+
+            Ast a = new Ast(@"E:\Extracted\PathOfExile2\0.2.0\art\models\npc\renly\rig.ast");
+            return;
+
+            Database d = new Database(@"E:\Extracted\PathOfExile2\0.2.1b\data");
+            FourUniques(d); return;
+            //FourBaseTypes(d); return;
+
+            //
+
+            //foreach(string file in Directory.EnumerateFiles(@"E:\Extracted\PathOfExile2\0.2.0\data", "*.datc64")) {
+            //    string tablename = Path.GetFileNameWithoutExtension(file);
+            //    if (!s.TryGetTable(tablename, out var table)) Console.WriteLine(tablename);
+            //}
+            //return;
+            //foreach (string line in File.ReadAllLines(@"C:\Users\a\Desktop\new 30.txt")) {
+            //    File.WriteAllText(@"E:\Projects\dat-schema\dat-schema\poe2\0.2.0\" + line + ".gql", $"type {line} {{\n}}");
+            //}
+            //return;
+
+            //HashSet<string> minimapImages = new HashSet<string>();
+            //foreach (string mtppath in Directory.EnumerateFiles(@"E:\Extracted\PathOfExile2\0.1.1c\minimap", "*.mtp")) {
+            //    Mtp mtp = new Mtp(mtppath);
+            //    string filename = Path.GetFileName(mtppath);
+            //    foreach (var image in mtp.images) {
+            //        minimapImages.Add(image.filename);
+            //    }
+            //}
+            //foreach(string image in minimapImages) Console.WriteLine(image);
+            //return;
+
+
+            int dsf = 0;
+            foreach(string mtppath in Directory.EnumerateFiles(@"E:\Extracted\PathOfExile2\0.1.1c\minimap", "*.mtp")) {
+                if (!File.Exists(mtppath.Replace(".mtp", ".png"))) continue;
+                Console.WriteLine(mtppath);
+                Mtp mtp = new Mtp(mtppath);
+                string filename = Path.GetFileName(mtppath);
+                MagickImage dds = new MagickImage(mtppath.Replace(".mtp", ".png"));
+                HashSet<string> images = new HashSet<string>();
+                foreach(var image in mtp.images) {
+                    //Console.WriteLine($"{image.filename} {image.originX} {image.originY} {image.width} {image.height} {image.leftPadding} {image.topPadding}");
+                    //if(!File.Exists("E:/Extracted/PathOfExile2/0.2.0/" + image.filename) && !images.Contains(image.filename)) 
+                    //    Console.WriteLine(image.filename);
+                    //if(!images.Contains(image.filename)) {
+                    //    images.Add(image.filename);
+                    //    Console.WriteLine($"{filename} {image.filename}");
+                    //}
+                    var croppedImage = dds.Clone();
+                    croppedImage.Crop(new MagickGeometry((int)(image.originX - (int)image.leftPadding), (int)(image.originY - image.topPadding), (uint)image.width * 40, (uint)image.height));
+                    string outPath = $@"E:\Extracted\PathOfExile2\0.1.1c\MinimapImages\{image.filename.Substring(0, image.filename.Length - 4)}_{image.orientation}.png";
+                    string outDirectory = Path.GetDirectoryName(outPath);
+                    if(!Directory.Exists(outDirectory)) Directory.CreateDirectory(outDirectory);
+                    //Console.WriteLine(outPath);
+                    croppedImage.Write(outPath);
+                }
+            }
+            return;
+
+            DatStringDump(@"E:\Projects\dat-schema\dat-schema", @"E:\Extracted\PathOfExile2\0.2.0\data", false, "g3_13"); return;
+
+            string folder = @"E:\Extracted\PathOfExile2\Day5";
+            using (TextWriter w = new StreamWriter(File.Open($"ast_{Path.GetFileName(folder)}.txt", FileMode.Create))) {
+                int lineCount = 0;
+                foreach (string astPath in Directory.EnumerateFiles(folder + @"\art\models\monsters", "*.ast", SearchOption.AllDirectories)) {
+                    string fileName = astPath.Substring(folder.Length + 1) + " ";
+                    Ast ast = new Ast(astPath, false);
+                    for (int i = 0; i < ast.animations.Length; i++) {
+                        w.WriteLine(fileName + ast.animations[i].name);
+                    }
+                    w.WriteLine();
+                }
+            }
+            return;
+
+
+            //using(TextWriter w = new StreamWriter(File.Open("monstersounds.txt", FileMode.Create))) {
+            //    int lineCount = 0;
+            //    foreach (string aocPath in Directory.EnumerateFiles(@"E:\Extracted\PathOfExile2\Day5\metadata\monsters", "*.aoc", SearchOption.AllDirectories)) {
+            //        foreach (string line in File.ReadAllLines(aocPath)) {
+            //            if(line.Contains("SpikedScuttler")) {
+            //                Console.WriteLine(aocPath);
+            //                break;
+            //                //w.WriteLine(line.Substring(line.IndexOf(':') + 2));
+            //                //lineCount++; if(lineCount % 100 == 0) Console.WriteLine(lineCount);
+            //            }
+            //        }
+            //    }
+            //}
+            //return;
+
+
+
+
+
+
             Tgm tsgts = new Tgm(@"E:\Extracted\PathOfExile2\0.2.0\art\models\terrain\maps\uniqueselenite\abyss\tgms\cc_01_c1r1.tgm"); 
             return;
 
@@ -31,112 +135,110 @@ namespace PoeTests {
 
             //FindHiddenFilesInTDT(@"E:\Extracted\PathOfExile2\Day5"); return;
 
-            //s.GenerateCode(@"E:\Extracted\PathOfExile2\0.1.1c\data", @"E:\Extracted\PathOfExile2\Codegen\0.1.1c.Rows.cs"); return;
 
 
             //DatCompare(@"E:\Extracted\PathOfExile2\0.1.1c\data", @"E:\Extracted\PathOfExile2\0.1.1\data"); return;
-            DatStringDump(@"E:\Projects\dat-schema\dat-schema", @"E:\Extracted\PathOfExile2\0.1.1\data", false, "caalt"); return;
-            Schema s = new Schema(@"E:\Projects\dat-schema\dat-schema");
+            //DatStringDump(@"E:\Projects\dat-schema\dat-schema", @"E:\Extracted\PathOfExile2\0.1.1\data", false, "caalt"); return;
 
-            foreach (string file in Directory.EnumerateFiles(@"E:\Extracted\PathOfExile2\2Schema", "*.gql")) {
-                string tablename = Path.GetFileNameWithoutExtension(file);
-                if (s.GetTable(tablename) == null) File.Copy(file, Path.Combine(@"E:\Projects\dat-schema\dat-schema\poe2\undone", Path.GetFileName(file)));
-            }
-            return;
+            //foreach (string file in Directory.EnumerateFiles(@"E:\Extracted\PathOfExile2\2Schema", "*.gql")) {
+            //    string tablename = Path.GetFileNameWithoutExtension(file);
+            //    if (s.GetTable(tablename) == null) File.Copy(file, Path.Combine(@"E:\Projects\dat-schema\dat-schema\poe2\undone", Path.GetFileName(file)));
+            //}
+            //return;
 
-            Tgm asd = new Tgm(@"E:\Extracted\PathOfExile2\Day5\art\models\terrain\islands\tiles\island\cavethickwall\tgms\stmm_01_c1r1.tgm");
-            return;
+            //Tgm asd = new Tgm(@"E:\Extracted\PathOfExile2\Day5\art\models\terrain\islands\tiles\island\cavethickwall\tgms\stmm_01_c1r1.tgm");
+            //return;
 
-            foreach(string dat in Directory.EnumerateFiles(@"F:\Extracted\PathOfExile\3.25.2\data", "*.dat64", SearchOption.AllDirectories)) {
-                byte[] a = File.ReadAllBytes(dat);
-                byte[] b = File.ReadAllBytes(dat.Replace(".dat", ".datc"));
-                if(a.Length != b.Length) {
-                    Console.WriteLine(dat);
-                    break;
-                }
-                for(int i = 0; i < a.Length; i++) {
-                    if (a[i] != b[i]) {
-                        Console.WriteLine(dat);
-                        break;
-                    }
-                }
-                //Console.WriteLine(Path.GetFileNameWithoutExtension(dat));
-            }
-            return;
+            //foreach(string dat in Directory.EnumerateFiles(@"F:\Extracted\PathOfExile\3.25.2\data", "*.dat64", SearchOption.AllDirectories)) {
+            //    byte[] a = File.ReadAllBytes(dat);
+            //    byte[] b = File.ReadAllBytes(dat.Replace(".dat", ".datc"));
+            //    if(a.Length != b.Length) {
+            //        Console.WriteLine(dat);
+            //        break;
+            //    }
+            //    for(int i = 0; i < a.Length; i++) {
+            //        if (a[i] != b[i]) {
+            //            Console.WriteLine(dat);
+            //            break;
+            //        }
+            //    }
+            //    //Console.WriteLine(Path.GetFileNameWithoutExtension(dat));
+            //}
+            //return;
 
             //Database d = new Database(@"E:\Extracted\PathOfExile\3.25.Settlers\data");
             //d.LoadEverything(); return;
 
-            Dictionary<string, Dat> dats = new Dictionary<string, Dat>();
+            //Dictionary<string, Dat> dats = new Dictionary<string, Dat>();
 
-            List<string> moreData = new List<string>();
-            foreach(string datPath in Directory.EnumerateFiles(@"E:\Extracted\PathOfExile\3.25.Settlers\data", "*.dat64")) {
-                string datName = Path.GetFileNameWithoutExtension(datPath);
-                if(!dats.ContainsKey(datName)) {
-                    dats[datName] = new Dat(datPath);
-                }
+            //List<string> moreData = new List<string>();
+            //foreach(string datPath in Directory.EnumerateFiles(@"E:\Extracted\PathOfExile\3.25.Settlers\data", "*.dat64")) {
+            //    string datName = Path.GetFileNameWithoutExtension(datPath);
+            //    if(!dats.ContainsKey(datName)) {
+            //        dats[datName] = new Dat(datPath);
+            //    }
                     
-                Dat dat = dats[datName];
+            //    Dat dat = dats[datName];
 
-                if(s.TryGetEnum(datName, out var e)) {
-                    Console.WriteLine($"{dat.rowWidth} {e.name}");
-                }
+            //    if(s.TryGetEnum(datName, out var e)) {
+            //        Console.WriteLine($"{dat.rowWidth} {e.name}");
+            //    }
                 
 
-                //if (datName != "characterstartqueststate") continue;
-                var table = s.GetTable(datName);
-                if (table == null) continue;
-                var columns = table.columns;
+            //    //if (datName != "characterstartqueststate") continue;
+            //    var table = s.GetTable(datName);
+            //    if (table == null) continue;
+            //    var columns = table.columns;
 
 
-                bool tableHasError = false;
+            //    bool tableHasError = false;
 
-                int columnsEnd = columns.Length > 0 ? columns[columns.Length - 1].offset + columns[columns.Length - 1].Size() : 0;
-                int distToEnd = dat.rowWidth - columnsEnd;
-                if(distToEnd != 0) {
-                    moreData.Add($"{datName} has {distToEnd} more bytes to row end");
-                }
+            //    int columnsEnd = columns.Length > 0 ? columns[columns.Length - 1].offset + columns[columns.Length - 1].Size() : 0;
+            //    int distToEnd = dat.rowWidth - columnsEnd;
+            //    if(distToEnd != 0) {
+            //        moreData.Add($"{datName} has {distToEnd} more bytes to row end");
+            //    }
 
 
-                for (int i = 0; i < columns.Length; i++) {
-                    var column = columns[i];
-                    int maxRef = 100000;
-                    if (column.references != null) {
-                        string refTable = column.references.ToLower();
-                        if (!dats.ContainsKey(refTable)) {
-                            string refTablePath = Path.Combine(Path.GetDirectoryName(datPath), refTable + ".dat64");
-                            if (File.Exists(refTablePath)) dats[refTable] = new Dat(refTablePath);
-                            else {
-                                Console.WriteLine("COULD NOT FIND FILE " + refTablePath);
-                                goto COULDNOTFINDDAT;
-                            }
-                        }
-                        maxRef = dats[refTable].rowCount - 1;
-                    }
-                    COULDNOTFINDDAT:
-                    //TODO analyse only for specific type????
-                    DatAnalysis.Error error = DatAnalysis.AnalyseColumn(dat, column, maxRef);
-                    if(error != DatAnalysis.Error.NONE) {
-                        tableHasError = true;
-                        Console.WriteLine($"{datName} {column.TypeName()} AT {column.offset} {error}");
-                    }
-                }
-                if (tableHasError) Console.WriteLine();
-            }
+            //    for (int i = 0; i < columns.Length; i++) {
+            //        var column = columns[i];
+            //        int maxRef = 100000;
+            //        if (column.references != null) {
+            //            string refTable = column.references.ToLower();
+            //            if (!dats.ContainsKey(refTable)) {
+            //                string refTablePath = Path.Combine(Path.GetDirectoryName(datPath), refTable + ".dat64");
+            //                if (File.Exists(refTablePath)) dats[refTable] = new Dat(refTablePath);
+            //                else {
+            //                    Console.WriteLine("COULD NOT FIND FILE " + refTablePath);
+            //                    goto COULDNOTFINDDAT;
+            //                }
+            //            }
+            //            maxRef = dats[refTable].rowCount - 1;
+            //        }
+            //        COULDNOTFINDDAT:
+            //        //TODO analyse only for specific type????
+            //        DatAnalysis.Error error = DatAnalysis.AnalyseColumn(dat, column, maxRef);
+            //        if(error != DatAnalysis.Error.NONE) {
+            //            tableHasError = true;
+            //            Console.WriteLine($"{datName} {column.TypeName()} AT {column.offset} {error}");
+            //        }
+            //    }
+            //    if (tableHasError) Console.WriteLine();
+            //}
 
-            Console.WriteLine();
-            foreach(string line in moreData) Console.WriteLine(line);
+            //Console.WriteLine();
+            //foreach(string line in moreData) Console.WriteLine(line);
 
-            return;
+            //return;
 
-            return;
+            //return;
 
-            Dat dsd = new Dat(@"E:\Extracted\PathOfExile\3.25.Settlers\data\daemonspawningdata.dat64");
-            var dsdSchema = s.tables["DaemonSpawningData"].columns;
-            for (int i = 0; i < dsdSchema.Length; i++) {
-                var column = dsdSchema[i];
-                dsd.Column(column);
-            }
+            //Dat dsd = new Dat(@"E:\Extracted\PathOfExile\3.25.Settlers\data\daemonspawningdata.dat64");
+            //var dsdSchema = s.tables["DaemonSpawningData"].columns;
+            //for (int i = 0; i < dsdSchema.Length; i++) {
+            //    var column = dsdSchema[i];
+            //    dsd.Column(column);
+            //}
 
 
             //Dat d = new Dat(@"E:\Extracted\PathOfExile\3.25.Settlers\data\chests.dat64");
@@ -334,6 +436,152 @@ namespace PoeTests {
             */
         }
 
+        class Unique {
+            int stashId;
+            int visualId;
+            public bool owned;
+            public string version;
+            public string sourceOrig;
+            public string sourceCurrent;
+            public string icon;
+            public string dropModel;
+            public string wornModel;
+        }
+
+        static void FourUniques(Database d, string folder = @"E:\Extracted\PathOfExile2\0.2.1b\", string poe1Folder = @"E:\Extracted\PathOfExile2\0.2.1b\") {
+
+            Dictionary<int, bool> poe1UniqueOwned = new Dictionary<int, bool>();
+            Dictionary<int, string> poe1UniqueVersions = new Dictionary<int, string>();
+            Dictionary<int, string> poe1Orig = new Dictionary<int, string>();
+            Dictionary<int, string> poe1Current = new Dictionary<int, string>();
+            foreach(string line in File.ReadAllLines(@"C:\Users\a\Desktop\uniquepoe1.txt")) {
+                string[] words = line.Split('\t');
+                int i = int.Parse(words[0]);
+                poe1UniqueOwned[i] = words[2].Length > 0;
+                poe1UniqueVersions[i] = words[4];
+                poe1Current[i] = words[6];
+                poe1Orig[i] = words[7].Length > 0 ? words[7] : words[6];
+            }
+
+            Database poe1 = new Database(@"E:\Extracted\PathOfExile\3.26.0f\data");
+            var poe1unique = poe1.GetAll<PoeFormats.Rows.POE1.UniqueStashLayout>();
+            for(int z = 0; z < poe1unique.Length; z++) {
+                var unique = poe1unique[z];
+                if (unique.itemVisualIdentityKey.id.Contains("AlternateArt")) continue;
+                string name = unique.wordsKey.text;
+                string owned = "";
+                string version = "unk";
+                string orig = "unk";
+                string current = "unk";
+                if(poe1UniqueOwned.ContainsKey(z)) {
+                    if(poe1UniqueOwned[z]) owned = "e";
+                    version = poe1UniqueVersions[z];
+                }
+                Console.WriteLine($"{z}|{name}|{version}|{owned}");
+            }
+
+            return;
+
+            var visuals = d.GetAll<ItemVisualIdentity>();
+            for(int i = 0; i < visuals.Length; i++) {
+                var visual = visuals[i];
+                if (!visual.id.StartsWith("FourUnique")) continue;
+                string icon = visual.DDSFile.Replace("Art/2DItems/", "");
+
+                string dropObject = visual.AOFileDrop.Replace("Metadata/Items/", "");
+                string dropModel = "";
+                if (File.Exists(folder + visual.AOFileDrop + "c")) {
+                    PoeTextFile aoc = new PoeTextFile(folder, visual.AOFileDrop + "c");
+                    if (aoc.TryGet("SkinMesh", "skin", out string m)) {
+                        dropModel = m.Replace("Art/Models/Items/", "");
+                    }
+                }
+
+                string wornObject = "";
+                string wornModel = "";
+                if (visual.objectFilesStr != null && visual.objectFilesStr.Length > 0) {
+                    wornObject = visual.objectFilesStr[0];
+                    if (File.Exists(folder + wornObject + "c")) {
+                        PoeTextFile aoc = new PoeTextFile(folder, wornObject + "c");
+                        if (aoc.TryGet("SkinMesh", "skin", out string m)) {
+                            wornModel = m.Replace("Art/Models/Items/", "");
+                        }
+                    }
+                    wornObject = wornObject.Replace("Metadata/Items/", "");
+                }
+
+                string uniqueNum = "";
+                string name = "";
+                string category = "";
+                var uniques = d.GetAll<UniqueStashLayout>();
+                for (int j = 0; j < uniques.Length; j++) {
+                    var unique = uniques[j];
+                    if (unique.itemVisualIdentityKey != visual) continue;
+                    name = unique.wordsKey.text;
+                    category = unique.uniqueStashTypesKey.name;
+                    uniqueNum = j.ToString();
+                    break;
+                    
+                }
+
+                Console.WriteLine($"{i}|{visual.id.TrimEnd('_')}|{uniqueNum}|{name}|{category}|{icon}|{dropObject}|{dropModel}|{wornObject}|{wornModel}");
+            }
+        }
+
+        static string WornFile(string[] s) {
+            string folder = @"E:\Extracted\PathOfExile2\0.2.1b\";
+
+            if (s == null || s.Length == 0) return "NONE|NONE|";
+            string ao = s[0].Replace("Metadata/Items/", "");
+            string mesh = "NONE";
+
+            if (File.Exists(folder + s[0] + "c")) {
+                PoeTextFile aoc = new PoeTextFile(@"E:\Extracted\PathOfExile2\0.2.1b\", s[0] + "c");
+                if (aoc.TryGet("SkinMesh", "skin", out string m)) {
+                    if (!File.Exists(folder + m)) m = m + " (MISSING)";
+                    mesh = m.Replace("Art/Models/Items/", "");
+                }
+            } else {
+                ao = ao + " (MISSING)";
+            }
+            return $"{ao}|{mesh}|";
+        }
+
+        static void FourBaseTypes(Database d) {
+            foreach(var visual in d.GetAll<ItemVisualIdentity>()) {
+                if (!visual.id.StartsWith("FourUnique")) continue;
+                string mesh = "NONE";
+                PoeTextFile aoc = new PoeTextFile(@"E:\Extracted\PathOfExile2\0.2.1b\", visual.AOFileDrop + "c");
+                if (aoc.TryGet("SkinMesh", "skin", out string m)) {
+                    if (!File.Exists(@"E:\Extracted\PathOfExile2\0.2.0\" + m)) m = m + " (MISSING)";
+                    mesh = m;
+                }
+                string wornFiles =
+                    WornFile(visual.objectFilesStr) +
+                    WornFile(visual.objectFilesInt) +
+                    WornFile(visual.objectFilesDex) +
+                    WornFile(visual.objectFilesStrInt) +
+                    WornFile(visual.objectFilesDexInt) +
+                    WornFile(visual.objectFilesStrDex); ;
+                Console.WriteLine($"{visual.id}|{visual.DDSFile.Replace("Art/2DItems/","")}|{visual.AOFileDrop.Replace("Metadata/Items/", "")}|{mesh.Replace("Art/Models/Items/", "")}|{wornFiles}");
+            }
+            return;
+            //foreach (var baseType in d.GetAll<BaseItemType>()) {
+            //    if (!baseType.id.StartsWith("Metadata/Items/Armours/BodyArmours/Four")) continue;
+            //    var visual = baseType.itemVisualIdentity;
+            //    string wornFile = visual.objectFilesStr.Length > 0 ? visual.objectFilesStr[0] : "NONE";
+
+            //    string mesh = "NONE";
+
+            //    PoeTextFile aoc = new PoeTextFile(@"E:\Extracted\PathOfExile2\0.2.0\", visual.AOFile + "c");
+            //    if (aoc.TryGet("SkinMesh", "skin", out string m)) {
+            //        if (!File.Exists(@"E:\Extracted\PathOfExile2\0.2.0\" + m)) m = m + " (MISSING)";
+            //        mesh = m;
+            //    }
+            //    Console.WriteLine($"{baseType.id}|{baseType.name}|{visual.DDSFile}|{visual.AOFile}|{wornFile}|{mesh}");
+            //}
+        }
+
         static void ListTimelineAnimations(string folder) {
             HashSet<string> animations = new HashSet<string>();
 
@@ -387,7 +635,6 @@ namespace PoeTests {
                     Dat d = new Dat(datPath);
                     for (int i = 0; i < table.columns.Length; i++) {
                         var col = table.columns[i];
-                        if (col.type != Schema.Column.Type.@string) continue;
                         DatAnalysis.Error error = DatAnalysis.AnalyseColumn(d, col, int.MaxValue);
                         if (error != DatAnalysis.Error.NONE) continue;
                         var values = d.Column(col);
@@ -401,6 +648,8 @@ namespace PoeTests {
                             }
                         }
                     }
+                } else {
+                    Console.WriteLine(datPath);
                 }
             }
         }
